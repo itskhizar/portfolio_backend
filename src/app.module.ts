@@ -1,0 +1,81 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import * as path from 'path';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { appConfig } from './config/app.config';
+import { jwtConfig } from './config/jwt.config';
+import { databaseConfig } from './config/database.config';
+import { AuthModule } from './modules/auth/auth.module';
+import { UsersModule } from './modules/users/users.module';
+import { EmailModule } from './modules/email/email.module';
+import { EmailTemplatesModule } from './modules/email-templates/email-templates.module';
+import { ProfileModule } from './modules/profile/profile.module';
+import { SkillsModule } from './modules/skills/skills.module';
+import { ServiceCategoriesModule } from './modules/service-categories/service-categories.module';
+import { ServicesModule } from './modules/services/services.module';
+import { PortfolioProjectsModule } from './modules/portfolio-projects/portfolio-projects.module';
+import { JourneyModule } from './modules/journey/journey.module';
+import { DevStrategyModule } from './modules/dev-strategy/dev-strategy.module';
+import { ProjectRequestsModule } from './modules/project-requests/project-requests.module';
+import { ClientProjectsModule } from './modules/client-projects/client-projects.module';
+import { ClientPortalMessagesModule } from './modules/client-portal-messages/client-portal-messages.module';
+import { InvoicesModule } from './modules/invoices/invoices.module';
+import { AnalyticsEventsModule } from './modules/analytics-events/analytics-events.module';
+import { BlogPostsModule } from './modules/blog-posts/blog-posts.module';
+import { ProjectReviewsModule } from './modules/project-reviews/project-reviews.module';
+import { ContactMessagesModule } from './modules/contact-messages/contact-messages.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+import { QualificationsModule } from './modules/qualifications/qualifications.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+      load: [appConfig, jwtConfig, databaseConfig],
+    }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: async (configService: ConfigService) => ({
+        type: 'postgres',
+        host: configService.get<string>('database.host'),
+        port: configService.get<number>('database.port'),
+        username: configService.get<string>('database.username'),
+        password: configService.get<string>('database.password'),
+        database: configService.get<string>('database.database'),
+        entities: [
+          path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
+          path.join(__dirname, './modules/**/*.entities{.ts,.js}'),
+        ],
+        synchronize: false,
+        logging: configService.get<string>('app.env') === 'development',
+      }),
+    }),
+    AuthModule,
+    UsersModule,
+    EmailModule,
+    EmailTemplatesModule,
+    ProfileModule,
+    SkillsModule,
+    ServiceCategoriesModule,
+    ServicesModule,
+    PortfolioProjectsModule,
+    JourneyModule,
+    DevStrategyModule,
+    ProjectRequestsModule,
+    ClientProjectsModule,
+    ClientPortalMessagesModule,
+    InvoicesModule,
+    AnalyticsEventsModule,
+    BlogPostsModule,
+    ProjectReviewsModule,
+    ContactMessagesModule,
+    NotificationsModule,
+    QualificationsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
