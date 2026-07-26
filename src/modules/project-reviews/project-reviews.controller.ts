@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, UseGuards, ParseUUIDPipe } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, ParseUUIDPipe } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { ProjectReviewsService } from './project-reviews.service';
 import { CreateProjectReviewDto, ModerateProjectReviewDto } from './project-reviews.dto';
@@ -49,5 +49,14 @@ export class ProjectReviewsController {
   @ApiOperation({ summary: 'Moderate a review (Admin only)' })
   moderate(@Param('id', ParseUUIDPipe) id: string, @Body() dto: ModerateProjectReviewDto) {
     return this.service.moderate(id, dto);
+  }
+
+  @Delete(':id')
+  @ApiBearerAuth()
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(UserRole.ADMIN)
+  @ApiOperation({ summary: 'Delete a review (Admin only)' })
+  remove(@Param('id', ParseUUIDPipe) id: string) {
+    return this.service.remove(id);
   }
 }

@@ -55,4 +55,10 @@ export class ProjectReviewsService {
     return this.reviewRepository.save(review);
   }
 
+  async remove(id: string): Promise<{ deleted: boolean }> {
+    const review = await this.findOne(id);
+    await this.reviewRepository.remove(review);
+    return { deleted: true };
+  }
+
 }

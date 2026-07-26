@@ -94,20 +94,15 @@ export class AuthService {
       throw new BadRequestException('Incorrect current password');
     }
 
-    const salt = await bcrypt.genSalt();
-    const passwordHash = await bcrypt.hash(changePasswordDto.newPassword, salt);
 
     await this.usersService.update(userId, {
-      password: changePasswordDto.newPassword,
-      is_active: true, // ensure they stay active
-    });
 
-    // Mark first login as complete
-    if (!user.first_login_complete) {
-      dbUser.first_login_complete = true;
-      await this.usersService.update(userId, { first_login_complete: true } as any);
-    }
+      password: changePasswordDto.newPassword,
+      is_active: true,
+      first_login_complete: true,
+    });
   }
+
 
   async generateForgotPasswordToken(email: string): Promise<string> {
     const user = await this.usersService.findByEmail(email);

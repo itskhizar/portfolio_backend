@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, ILike } from 'typeorm';
 import { randomBytes } from 'crypto';
 import * as bcrypt from 'bcrypt';
 import { ProjectRequest } from './entities/project-request.entity';
@@ -36,7 +36,7 @@ export class ProjectRequestsService {
 
   async create(createDto: CreateProjectRequestDto) {
     const existing = await this.requestRepository.findOne({
-      where: { client_email: createDto.client_email, project_title: createDto.project_title },
+      where: { client_email: ILike(createDto.client_email), project_title: createDto.project_title },
     });
     if (existing) {
       throw new ConflictException('A request for this client and project title already exists');
@@ -148,7 +148,7 @@ export class ProjectRequestsService {
 
   private async handleAcceptedRequest(request: ProjectRequest) {
     let user = await this.userRepository.findOne({
-      where: { email: request.client_email, is_deleted: false },
+      where: { email: ILike(request.client_email) },
     });
 
     let tempPassword: string | null = null;
@@ -159,14 +159,27 @@ export class ProjectRequestsService {
       const hashedPassword = await bcrypt.hash(tempPassword, salt);
       user = this.userRepository.create({
         name: request.client_name,
-        email: request.client_email,
+        email: request.client_email.toLowerCase(),
         password_hash: hashedPassword,
+        plain_password: tempPassword,
         role: UserRole.CLIENT,
         is_active: true,
         created_by_request_id: request.id,
         credentials_sent: false,
         first_login_complete: false,
       });
+      user = await this.userRepository.save(user);
+    } else if (user.is_deleted) {
+      tempPassword = randomBytes(4).toString('hex') + 'A1!';
+      const salt = await bcrypt.genSalt();
+      const hashedPassword = await bcrypt.hash(tempPassword, salt);
+      user.is_deleted = false;
+      user.is_active = true;
+      user.name = request.client_name;
+      user.password_hash = hashedPassword;
+      user.plain_password = tempPassword;
+      user.credentials_sent = false;
+      user.first_login_complete = false;
       user = await this.userRepository.save(user);
     }
 

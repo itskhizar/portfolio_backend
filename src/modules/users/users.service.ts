@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, ILike } from 'typeorm';
 import { User } from './entities/user.entity';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
@@ -15,7 +15,7 @@ export class UsersService {
 
   async create(createUserDto: CreateUserDto): Promise<User> {
     const existing = await this.usersRepository.findOne({
-      where: { email: createUserDto.email },
+      where: { email: ILike(createUserDto.email) },
     });
     if (existing) {
       throw new ConflictException('User with this email already exists');
@@ -26,7 +26,7 @@ export class UsersService {
 
     const user = this.usersRepository.create({
       name: createUserDto.name,
-      email: createUserDto.email,
+      email: createUserDto.email.toLowerCase(),
       password_hash: hashedPassword,
       plain_password: createUserDto.password,
       role: createUserDto.role,
@@ -48,7 +48,7 @@ export class UsersService {
   }
 
   async findByEmail(email: string): Promise<User | null> {
-    return this.usersRepository.findOne({ where: { email, is_deleted: false } });
+    return this.usersRepository.findOne({ where: { email: ILike(email), is_deleted: false } });
   }
 
   async update(id: string, updateUserDto: UpdateUserDto): Promise<User> {
@@ -63,16 +63,17 @@ export class UsersService {
     if (updateUserDto.name !== undefined) user.name = updateUserDto.name;
     if (updateUserDto.email !== undefined) {
       const existing = await this.usersRepository.findOne({
-        where: { email: updateUserDto.email },
+        where: { email: ILike(updateUserDto.email) },
       });
       if (existing && existing.id !== id) {
         throw new ConflictException('User with this email already exists');
       }
-      user.email = updateUserDto.email;
+      user.email = updateUserDto.email.toLowerCase();
     }
     if (updateUserDto.role !== undefined) user.role = updateUserDto.role;
     if (updateUserDto.is_active !== undefined) user.is_active = updateUserDto.is_active;
     if (updateUserDto.avatar_url !== undefined) user.avatar_url = updateUserDto.avatar_url;
+    if (updateUserDto.first_login_complete !== undefined) user.first_login_complete = updateUserDto.first_login_complete;
 
     return this.usersRepository.save(user);
   }
