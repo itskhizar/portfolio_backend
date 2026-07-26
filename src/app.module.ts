@@ -39,15 +39,23 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => {
+        const dbUrl = process.env.DATABASE_URL;
         const dbCfg = configService.get('database') as any;
         return {
           type: 'postgres',
-          host: dbCfg.host,
-          port: dbCfg.port,
-          username: dbCfg.username,
-          password: dbCfg.password,
-          database: dbCfg.database,
-          ...(dbCfg.ssl ? { ssl: dbCfg.ssl } : {}),
+          ...(dbUrl
+            ? {
+                url: dbUrl,
+                ssl: { rejectUnauthorized: false },
+              }
+            : {
+                host: dbCfg.host,
+                port: dbCfg.port,
+                username: dbCfg.username,
+                password: dbCfg.password,
+                database: dbCfg.database,
+                ...(dbCfg.ssl ? { ssl: dbCfg.ssl } : {}),
+              }),
           extra: {
             lookup: ipv4Lookup,
           },
