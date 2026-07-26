@@ -1,6 +1,14 @@
 import { registerAs } from '@nestjs/config';
 import { DataSource, DataSourceOptions } from 'typeorm';
 import * as path from 'path';
+import * as dns from 'node:dns';
+
+// Force Node to prefer IPv4 over IPv6 to prevent ENETUNREACH errors on Railway
+try {
+  dns.setDefaultResultOrder('ipv4first');
+} catch (e) {
+  // Ignore if not supported in environment
+}
 
 // Parse DATABASE_URL if provided (Supabase production connection string)
 function parseConnectionUrl(url: string): Partial<DataSourceOptions> {
