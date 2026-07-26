@@ -38,6 +38,8 @@ async function bootstrap() {
         allowedOrigins.includes('*') ||
         origin.includes('localhost') ||
         origin.includes('127.0.0.1') ||
+        origin.includes('vercel.app') ||
+        origin.includes('khizar') ||
         origin.endsWith('.trycloudflare.com');
 
       callback(null, isAllowed);
@@ -59,7 +61,7 @@ async function bootstrap() {
     },
   });
 
-  const port = process.env.PORT || configService.get<number>('app.port') || 3000;
+  const port = parseInt(process.env.PORT || '3000', 10);
   await app.listen(port, '0.0.0.0');
   console.log(`Application is running on: http://0.0.0.0:${port}`);
 }
