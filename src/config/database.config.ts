@@ -10,6 +10,15 @@ try {
   // Ignore if not supported in environment
 }
 
+// Custom DNS lookup that explicitly forces family: 4 (IPv4) for node-postgres connections
+export function ipv4Lookup(hostname: string, options: any, callback: any) {
+  if (typeof options === 'function') {
+    callback = options;
+    options = {};
+  }
+  return dns.lookup(hostname, { ...options, family: 4 }, callback);
+}
+
 // Parse DATABASE_URL if provided (Supabase production connection string)
 function parseConnectionUrl(url: string): Partial<DataSourceOptions> {
   if (!url) return {};
@@ -39,6 +48,9 @@ const baseConfig: DataSourceOptions = {
   password: (urlOptions as any).password || process.env.DB_PASSWORD || 'khizar0920',
   database: (urlOptions as any).database || process.env.DB_DATABASE || 'portfolio',
   ...(urlOptions as any).ssl ? { ssl: (urlOptions as any).ssl } : {},
+  extra: {
+    lookup: ipv4Lookup,
+  },
   entities: [
     path.join(__dirname, '../modules/**/*.entity{.ts,.js}'),
     path.join(__dirname, '../modules/**/*.entities{.ts,.js}'),

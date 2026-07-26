@@ -6,7 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { appConfig } from './config/app.config';
 import { jwtConfig } from './config/jwt.config';
-import { databaseConfig } from './config/database.config';
+import { databaseConfig, ipv4Lookup } from './config/database.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { EmailModule } from './modules/email/email.module';
@@ -48,6 +48,9 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
           password: dbCfg.password,
           database: dbCfg.database,
           ...(dbCfg.ssl ? { ssl: dbCfg.ssl } : {}),
+          extra: {
+            lookup: ipv4Lookup,
+          },
           entities: [
             path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
             path.join(__dirname, './modules/**/*.entities{.ts,.js}'),
