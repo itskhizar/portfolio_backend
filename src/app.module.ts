@@ -67,7 +67,7 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
             path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
             path.join(__dirname, './modules/**/*.entities{.ts,.js}'),
           ],
-          synchronize: true,
+          synchronize: configService.get<string>('app.env') === 'development',
           logging: configService.get<string>('app.env') === 'development',
           retryAttempts: 5,
           retryDelay: 3000,

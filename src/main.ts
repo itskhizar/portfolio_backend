@@ -15,7 +15,7 @@ async function bootstrap() {
   const configService = app.get(ConfigService);
 
   app.setGlobalPrefix('api/v1', {
-    exclude: ['/'],
+    exclude: ['/', '/favicon.ico'],
   });
 
   app.useGlobalPipes(

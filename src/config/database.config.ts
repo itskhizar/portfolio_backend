@@ -83,7 +83,7 @@ const baseConfig: DataSourceOptions = {
     path.join(__dirname, '../modules/**/*.entities{.ts,.js}'),
   ],
   migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
-  synchronize: true,
+  synchronize: process.env.NODE_ENV === 'development',
   logging: process.env.NODE_ENV === 'development',
 };
 
