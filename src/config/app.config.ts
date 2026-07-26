@@ -3,7 +3,7 @@ import { registerAs } from '@nestjs/config';
 export const appConfig = registerAs('app', () => ({
   port: parseInt(process.env.PORT || '3000', 10),
   env: process.env.NODE_ENV || 'development',
-  corsOrigin: process.env.CORS_ORIGIN || 'http://localhost:5173',
+  corsOrigin: process.env.CORS_ORIGIN || 'https://khizarahmad.com,https://www.khizarahmad.com,http://localhost:3000,http://localhost:5173',
   adminEmail: process.env.ADMIN_EMAIL || 'admin@portfolio.com',
   storage: {
     provider: process.env.FILE_STORAGE_PROVIDER || 's3',

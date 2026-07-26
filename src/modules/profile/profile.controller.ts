@@ -11,7 +11,7 @@ import { Public } from '../../common/decorators/public.decorator';
 @ApiTags('profile')
 @Controller('profile')
 export class ProfileController {
-  constructor(private readonly profileService: ProfileService) {}
+  constructor(private readonly profileService: ProfileService) { }
 
   @Get()
   @Public()

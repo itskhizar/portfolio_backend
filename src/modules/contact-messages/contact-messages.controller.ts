@@ -10,7 +10,7 @@ import { UserRole } from '../../common/enums';
 @ApiTags('contact-messages')
 @Controller('contact-messages')
 export class ContactMessagesController {
-  constructor(private readonly service: ContactMessagesService) {}
+  constructor(private readonly service: ContactMessagesService) { }
 
   @Post()
   @ApiOperation({ summary: 'Submit a contact message' })

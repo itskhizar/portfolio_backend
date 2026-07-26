@@ -25,7 +25,7 @@ import { Public } from '../../common/decorators/public.decorator';
 @ApiTags('portfolio-projects')
 @Controller('portfolio-projects')
 export class PortfolioProjectsController {
-  constructor(private readonly projectsService: PortfolioProjectsService) {}
+  constructor(private readonly projectsService: PortfolioProjectsService) { }
 
   @Get()
   @Public()

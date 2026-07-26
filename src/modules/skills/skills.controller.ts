@@ -23,7 +23,7 @@ import { Public } from '../../common/decorators/public.decorator';
 @ApiTags('skills')
 @Controller('skills')
 export class SkillsController {
-  constructor(private readonly skillsService: SkillsService) {}
+  constructor(private readonly skillsService: SkillsService) { }
 
   @Get()
   @Public()

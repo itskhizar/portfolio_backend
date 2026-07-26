@@ -38,20 +38,24 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: async (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('database.host'),
-        port: configService.get<number>('database.port'),
-        username: configService.get<string>('database.username'),
-        password: configService.get<string>('database.password'),
-        database: configService.get<string>('database.database'),
-        entities: [
-          path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
-          path.join(__dirname, './modules/**/*.entities{.ts,.js}'),
-        ],
-        synchronize: false,
-        logging: configService.get<string>('app.env') === 'development',
-      }),
+      useFactory: async (configService: ConfigService) => {
+        const dbCfg = configService.get('database') as any;
+        return {
+          type: 'postgres',
+          host: dbCfg.host,
+          port: dbCfg.port,
+          username: dbCfg.username,
+          password: dbCfg.password,
+          database: dbCfg.database,
+          ...(dbCfg.ssl ? { ssl: dbCfg.ssl } : {}),
+          entities: [
+            path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
+            path.join(__dirname, './modules/**/*.entities{.ts,.js}'),
+          ],
+          synchronize: false,
+          logging: configService.get<string>('app.env') === 'development',
+        };
+      },
     }),
     AuthModule,
     UsersModule,
@@ -78,4 +82,4 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule {}
+export class AppModule { }
