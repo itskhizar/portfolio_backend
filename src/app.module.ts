@@ -54,6 +54,9 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
           ],
           synchronize: false,
           logging: configService.get<string>('app.env') === 'development',
+          retryAttempts: 10,
+          retryDelay: 5000,
+          connectTimeoutMS: 10000,
         };
       },
     }),
