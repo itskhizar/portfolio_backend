@@ -6,7 +6,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { appConfig } from './config/app.config';
 import { jwtConfig } from './config/jwt.config';
-import { databaseConfig, ipv4Lookup } from './config/database.config';
+import { databaseConfig, ipv4Lookup, sanitizeDatabaseUrl, getSanitizedDbConfig } from './config/database.config';
 import { AuthModule } from './modules/auth/auth.module';
 import { UsersModule } from './modules/users/users.module';
 import { EmailModule } from './modules/email/email.module';
@@ -39,25 +39,29 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: async (configService: ConfigService) => {
-        const dbUrl = process.env.DATABASE_URL;
+        const rawUrl = process.env.DATABASE_URL;
+        const sanitizedUrl = sanitizeDatabaseUrl(rawUrl);
+        const dbFallback = getSanitizedDbConfig();
         const dbCfg = configService.get('database') as any;
+
         return {
           type: 'postgres',
-          ...(dbUrl
+          ...(sanitizedUrl
             ? {
-                url: dbUrl,
+                url: sanitizedUrl,
                 ssl: { rejectUnauthorized: false },
               }
             : {
-                host: dbCfg.host,
-                port: dbCfg.port,
-                username: dbCfg.username,
-                password: dbCfg.password,
-                database: dbCfg.database,
-                ...(dbCfg.ssl ? { ssl: dbCfg.ssl } : {}),
+                host: dbCfg?.host || dbFallback.host,
+                port: dbCfg?.port || dbFallback.port,
+                username: dbCfg?.username || dbFallback.username,
+                password: dbCfg?.password || dbFallback.password,
+                database: dbCfg?.database || dbFallback.database,
+                ssl: { rejectUnauthorized: false },
               }),
           extra: {
             lookup: ipv4Lookup,
+            ssl: { rejectUnauthorized: false },
           },
           entities: [
             path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
@@ -65,8 +69,8 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
           ],
           synchronize: true,
           logging: configService.get<string>('app.env') === 'development',
-          retryAttempts: 10,
-          retryDelay: 5000,
+          retryAttempts: 5,
+          retryDelay: 3000,
           connectTimeoutMS: 10000,
         };
       },
