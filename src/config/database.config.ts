@@ -32,7 +32,7 @@ const baseConfig: DataSourceOptions = {
         host: process.env.DB_HOST || 'localhost',
         port: parseInt(process.env.DB_PORT || '5432', 10),
         username: process.env.DB_USERNAME || 'postgres',
-        password: process.env.DB_PASSWORD || 'khizar0920',
+        password: process.env.DB_PASSWORD || 'KhizarSupabase2026!',
         database: process.env.DB_DATABASE || 'portfolio',
       }),
   extra: {
