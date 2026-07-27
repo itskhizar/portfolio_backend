@@ -83,7 +83,11 @@ const baseConfig: DataSourceOptions = {
     path.join(__dirname, '../modules/**/*.entities{.ts,.js}'),
   ],
   migrations: [path.join(__dirname, '../database/migrations/**/*{.ts,.js}')],
-  synchronize: process.env.NODE_ENV === 'development',
+  // synchronize is disabled — schema is fully up-to-date.
+  // Re-enabling it causes a crash because Postgres 'ADD VALUE' for enums is not
+  // transactional and TypeORM will try to re-add already-existing values like 'testing'.
+  // Use migrations (npm run migration:run) for any future schema changes.
+  synchronize: false,
   logging: process.env.NODE_ENV === 'development',
 };
 

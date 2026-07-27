@@ -16,11 +16,13 @@ export class ServicesService {
   ) {}
 
   async create(createServiceDto: CreateServiceDto): Promise<Service> {
-    const category = await this.categoryRepository.findOne({
-      where: { id: createServiceDto.category_id },
-    });
-    if (!category) {
-      throw new NotFoundException(`Service category with ID "${createServiceDto.category_id}" not found`);
+    if (createServiceDto.category_id) {
+      const category = await this.categoryRepository.findOne({
+        where: { id: createServiceDto.category_id },
+      });
+      if (!category) {
+        throw new NotFoundException(`Service category with ID "${createServiceDto.category_id}" not found`);
+      }
     }
 
     const service = this.serviceRepository.create(createServiceDto);

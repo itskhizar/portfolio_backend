@@ -67,7 +67,7 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
             path.join(__dirname, './modules/**/*.entity{.ts,.js}'),
             path.join(__dirname, './modules/**/*.entities{.ts,.js}'),
           ],
-          synchronize: configService.get<string>('app.env') === 'development',
+          synchronize: false, // disabled — schema is up-to-date; use migrations for changes
           logging: configService.get<string>('app.env') === 'development',
           retryAttempts: 5,
           retryDelay: 3000,

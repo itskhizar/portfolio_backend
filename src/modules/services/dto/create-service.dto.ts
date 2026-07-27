@@ -2,9 +2,10 @@ import { IsString, IsUUID, IsOptional, IsNumber, IsInt, IsBoolean } from 'class-
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateServiceDto {
-  @ApiProperty({ example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11' })
+  @ApiProperty({ example: 'a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a11', required: false })
   @IsUUID()
-  category_id: string;
+  @IsOptional()
+  category_id?: string;
 
   @ApiProperty({ example: 'Full-Stack Web Application Development' })
   @IsString()
