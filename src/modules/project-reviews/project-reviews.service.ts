@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ProjectReview } from './entities/project-review.entity';
+import { PortfolioProject } from '../portfolio-projects/entities/portfolio-project.entity';
 import { CreateProjectReviewDto, ModerateProjectReviewDto } from './project-reviews.dto';
 import { ReviewStatus } from '../../common/enums';
 
@@ -10,11 +11,27 @@ export class ProjectReviewsService {
   constructor(
     @InjectRepository(ProjectReview)
     private readonly reviewRepository: Repository<ProjectReview>,
+    @InjectRepository(PortfolioProject)
+    private readonly projectRepository: Repository<PortfolioProject>,
   ) {}
 
   async create(createDto: CreateProjectReviewDto): Promise<ProjectReview> {
+    let source_project_id = createDto.source_project_id;
+
+    if (source_project_id && source_project_id.trim() !== '') {
+      const existingProject = await this.projectRepository.findOne({
+        where: { id: source_project_id },
+      });
+      if (!existingProject) {
+        source_project_id = undefined;
+      }
+    } else {
+      source_project_id = undefined;
+    }
+
     const review = this.reviewRepository.create({
       ...createDto,
+      source_project_id,
       status: ReviewStatus.PENDING,
       edited_by_admin: false,
     });
