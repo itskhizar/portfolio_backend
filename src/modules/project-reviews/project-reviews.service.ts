@@ -16,29 +16,34 @@ export class ProjectReviewsService {
   ) {}
 
   async create(createDto: CreateProjectReviewDto): Promise<ProjectReview> {
-    const payload: Partial<ProjectReview> = {
+    const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+    let validProjectId: string | null = null;
+
+    if (createDto.source_project_id && typeof createDto.source_project_id === 'string') {
+      const trimmed = createDto.source_project_id.trim();
+      if (UUID_REGEX.test(trimmed)) {
+        try {
+          const existingProject = await this.projectRepository.findOne({
+            where: { id: trimmed },
+          });
+          if (existingProject) {
+            validProjectId = existingProject.id;
+          }
+        } catch {
+          validProjectId = null;
+        }
+      }
+    }
+
+    const review = this.reviewRepository.create({
       reviewer_name: createDto.reviewer_name,
       reviewer_email: createDto.reviewer_email,
       rating: Number(createDto.rating) || 5,
       comment: createDto.comment,
+      source_project_id: validProjectId as any,
       status: ReviewStatus.PENDING,
       edited_by_admin: false,
-    };
-
-    if (createDto.source_project_id && typeof createDto.source_project_id === 'string' && createDto.source_project_id.trim() !== '') {
-      try {
-        const existingProject = await this.projectRepository.findOne({
-          where: { id: createDto.source_project_id.trim() },
-        });
-        if (existingProject) {
-          payload.source_project_id = existingProject.id;
-        }
-      } catch (err) {
-        // If invalid UUID or database check fails, leave source_project_id omitted
-      }
-    }
-
-    const review = this.reviewRepository.create(payload);
+    });
     return this.reviewRepository.save(review);
   }
 
