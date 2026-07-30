@@ -13,9 +13,9 @@ export interface FileBufferDto {
 export class UploadsService {
   constructor() {
     cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'da8iwndzu',
-      api_key: process.env.CLOUDINARY_API_KEY || '253618236271969',
-      api_secret: process.env.CLOUDINARY_API_SECRET || 'Q-8o3DSeYRluMRhONRVrJhlGUsE',
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      api_key: process.env.CLOUDINARY_API_KEY,
+      api_secret: process.env.CLOUDINARY_API_SECRET,
     });
   }
 

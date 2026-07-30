@@ -14,12 +14,12 @@ export class Service {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ type: 'uuid' })
-  category_id: string;
+  @Column({ type: 'uuid', nullable: true })
+  category_id?: string;
 
-  @ManyToOne(() => ServiceCategory, (category) => category.services, { onDelete: 'CASCADE' })
+  @ManyToOne(() => ServiceCategory, (category) => category.services, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'category_id' })
-  category: ServiceCategory;
+  category?: ServiceCategory;
 
   @Column({ type: 'varchar', length: 255 })
   name: string;
@@ -29,6 +29,9 @@ export class Service {
 
   @Column({ type: 'decimal', precision: 10, scale: 2, nullable: true })
   price_from?: number;
+
+  @Column({ type: 'integer', nullable: true })
+  delivery_days?: number;
 
   @Column({ type: 'text', nullable: true })
   icon_url?: string;
