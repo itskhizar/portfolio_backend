@@ -11,6 +11,9 @@ export class BlogPost {
   @Column({ type: 'varchar', length: 255, unique: true })
   slug: string;
 
+  @Column({ type: 'varchar', length: 100, nullable: true })
+  category?: string;
+
   @Column({ type: 'text', nullable: true })
   excerpt?: string;
 
@@ -26,7 +29,7 @@ export class BlogPost {
   @Column({ type: 'int', default: 0 })
   views_count: number;
 
-  @Column({ type: 'boolean', default: false })
+  @Column({ type: 'boolean', default: true })
   is_published: boolean;
 
   @Column({ type: 'timestamptz', nullable: true })

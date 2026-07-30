@@ -28,6 +28,7 @@ import { ProjectReviewsModule } from './modules/project-reviews/project-reviews.
 import { ContactMessagesModule } from './modules/contact-messages/contact-messages.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { QualificationsModule } from './modules/qualifications/qualifications.module';
+import { UploadsModule } from './modules/uploads/uploads.module';
 
 @Module({
   imports: [
@@ -96,6 +97,7 @@ import { QualificationsModule } from './modules/qualifications/qualifications.mo
     ContactMessagesModule,
     NotificationsModule,
     QualificationsModule,
+    UploadsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

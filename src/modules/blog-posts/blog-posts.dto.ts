@@ -1,25 +1,48 @@
 import { IsString, IsOptional, IsBoolean, IsArray } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
+export const BLOG_CATEGORIES = [
+  'Software Development',
+  'Artificial Intelligence',
+  'Web Development',
+  'Backend Engineering',
+  'Frontend Engineering',
+  'Mobile Development',
+  'Cloud & DevOps',
+  'Cybersecurity',
+  'Databases',
+  'Technology Insights',
+  'Project Case Studies',
+  'Career & Freelancing',
+  'Business Technology',
+  'UI/UX Design',
+  'Programming Tutorials',
+];
+
 export class CreateBlogPostDto {
-  @ApiProperty({ example: 'Launching a new SaaS' })
+  @ApiProperty({ example: 'How I Built a SaaS with NestJS' })
   @IsString()
   title: string;
 
-  @ApiProperty({ example: 'launching-a-new-saas' })
+  @ApiProperty({ example: 'saas-with-nestjs' })
   @IsString()
   slug: string;
+
+  @ApiProperty({ example: 'Software Development', required: false })
+  @IsString()
+  @IsOptional()
+  category?: string;
 
   @ApiProperty({ example: 'A short summary of the blog post.', required: false })
   @IsString()
   @IsOptional()
   excerpt?: string;
 
-  @ApiProperty({ example: '<p>Blog content</p>' })
+  @ApiProperty({ example: '<p>Blog content here</p>' })
   @IsString()
   body_html: string;
 
-  @ApiProperty({ example: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c', required: false })
+  @ApiProperty({ example: 'https://res.cloudinary.com/da8iwndzu/image/upload/portfolio/...', required: false })
   @IsString()
   @IsOptional()
   cover_image_url?: string;
@@ -51,6 +74,11 @@ export class UpdateBlogPostDto {
   @IsOptional()
   slug?: string;
 
+  @ApiProperty({ example: 'AI & Automation', required: false })
+  @IsString()
+  @IsOptional()
+  category?: string;
+
   @ApiProperty({ example: 'Updated excerpt', required: false })
   @IsString()
   @IsOptional()
@@ -61,7 +89,7 @@ export class UpdateBlogPostDto {
   @IsOptional()
   body_html?: string;
 
-  @ApiProperty({ example: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c', required: false })
+  @ApiProperty({ example: 'https://res.cloudinary.com/da8iwndzu/image/upload/portfolio/...', required: false })
   @IsString()
   @IsOptional()
   cover_image_url?: string;
@@ -81,4 +109,3 @@ export class UpdateBlogPostDto {
   @IsOptional()
   published_at?: Date;
 }
-
