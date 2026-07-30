@@ -1,4 +1,5 @@
 import { IsString, IsOptional, IsBoolean, IsArray } from 'class-validator';
+import { Transform } from 'class-transformer';
 import { ApiProperty } from '@nestjs/swagger';
 
 export const BLOG_CATEGORIES = [
@@ -19,6 +20,10 @@ export const BLOG_CATEGORIES = [
   'Programming Tutorials',
 ];
 
+// Helper: convert null or empty string to undefined so @IsString doesn't reject them
+const nullToUndefined = ({ value }: { value: any }) =>
+  value === null || value === '' ? undefined : value;
+
 export class CreateBlogPostDto {
   @ApiProperty({ example: 'How I Built a SaaS with NestJS' })
   @IsString()
@@ -29,11 +34,13 @@ export class CreateBlogPostDto {
   slug: string;
 
   @ApiProperty({ example: 'Software Development', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   category?: string;
 
   @ApiProperty({ example: 'A short summary of the blog post.', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   excerpt?: string;
@@ -42,7 +49,8 @@ export class CreateBlogPostDto {
   @IsString()
   body_html: string;
 
-  @ApiProperty({ example: 'https://res.cloudinary.com/da8iwndzu/image/upload/portfolio/...', required: false })
+  @ApiProperty({ example: 'https://res.cloudinary.com/da6iwndzu/image/upload/portfolio/...', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   cover_image_url?: string;
@@ -65,31 +73,37 @@ export class CreateBlogPostDto {
 
 export class UpdateBlogPostDto {
   @ApiProperty({ example: 'Updated title', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   title?: string;
 
   @ApiProperty({ example: 'updated-slug', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   slug?: string;
 
   @ApiProperty({ example: 'AI & Automation', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   category?: string;
 
   @ApiProperty({ example: 'Updated excerpt', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   excerpt?: string;
 
   @ApiProperty({ example: '<p>Updated content</p>', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   body_html?: string;
 
-  @ApiProperty({ example: 'https://res.cloudinary.com/da8iwndzu/image/upload/portfolio/...', required: false })
+  @ApiProperty({ example: 'https://res.cloudinary.com/da6iwndzu/image/upload/portfolio/...', required: false })
+  @Transform(nullToUndefined)
   @IsString()
   @IsOptional()
   cover_image_url?: string;
