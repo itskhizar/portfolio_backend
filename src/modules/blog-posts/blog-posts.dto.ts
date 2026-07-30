@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsBoolean, IsArray, ArrayNotEmpty } from 'class-validator';
+import { IsString, IsOptional, IsBoolean, IsArray } from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateBlogPostDto {
@@ -18,6 +18,11 @@ export class CreateBlogPostDto {
   @ApiProperty({ example: '<p>Blog content</p>' })
   @IsString()
   body_html: string;
+
+  @ApiProperty({ example: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c', required: false })
+  @IsString()
+  @IsOptional()
+  cover_image_url?: string;
 
   @ApiProperty({ example: ['NestJS', 'Postgres'], required: false })
   @IsArray()
@@ -56,6 +61,11 @@ export class UpdateBlogPostDto {
   @IsOptional()
   body_html?: string;
 
+  @ApiProperty({ example: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c', required: false })
+  @IsString()
+  @IsOptional()
+  cover_image_url?: string;
+
   @ApiProperty({ example: ['CMS'], required: false })
   @IsArray()
   @IsString({ each: true })
@@ -71,3 +81,4 @@ export class UpdateBlogPostDto {
   @IsOptional()
   published_at?: Date;
 }
+
