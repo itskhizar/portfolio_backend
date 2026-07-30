@@ -1,9 +1,11 @@
 import { Injectable, BadRequestException } from '@nestjs/common';
 import { v2 as cloudinary } from 'cloudinary';
 import { Readable } from 'stream';
+import * as fs from 'fs';
 
 export interface FileBufferDto {
-  buffer: Buffer;
+  buffer?: Buffer;
+  path?: string;
   originalname?: string;
   mimetype?: string;
   size?: number;
@@ -13,15 +15,24 @@ export interface FileBufferDto {
 export class UploadsService {
   constructor() {
     cloudinary.config({
-      cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+      cloud_name: process.env.CLOUDINARY_CLOUD_NAME || 'da8iwndzu',
       api_key: process.env.CLOUDINARY_API_KEY,
       api_secret: process.env.CLOUDINARY_API_SECRET,
     });
   }
 
   async uploadImage(file: FileBufferDto, folder = 'portfolio'): Promise<{ url: string; public_id: string; size: number }> {
-    if (!file || !file.buffer) {
+    if (!file) {
       throw new BadRequestException('No image file provided.');
+    }
+
+    let buffer: Buffer | null = file.buffer || null;
+    if (!buffer && file.path && fs.existsSync(file.path)) {
+      buffer = fs.readFileSync(file.path);
+    }
+
+    if (!buffer) {
+      throw new BadRequestException('Image file buffer is empty or invalid.');
     }
 
     return new Promise((resolve, reject) => {
@@ -46,7 +57,7 @@ export class UploadsService {
       );
 
       const stream = new Readable();
-      stream.push(file.buffer);
+      stream.push(buffer);
       stream.push(null);
       stream.pipe(uploadStream);
     });
